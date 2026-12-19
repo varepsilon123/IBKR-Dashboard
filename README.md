@@ -83,6 +83,7 @@ Examples:
 - Production (`./dev.sh build production`): nginx serves `dist` on port 3000 and proxies `/v1/api/*` to `https://ibeam:5000` (`nginx.conf`)
 - Optional HTTPS for the dev server: put `cacert.pem` and `cacert_decrypted.pem` in `inputs/`
 - Checks: `npm run lint`, `npm test` (Vitest), `npm run build`
+- Smoke test without credentials: `scripts/smoke-test.sh` starts iBeam (no login) + Vite and checks app, proxy, and the gateway's round trip to IBKR (expects 401 = reachable, not logged in). In Claude Code cloud sessions run `SMOKE_OFFLINE=1 scripts/smoke-test.sh`: the gateway cannot reach IBKR from there.
 
 ## Important Notes
 
