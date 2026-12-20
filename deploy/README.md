@@ -5,6 +5,7 @@ gateway (5000) is never published, because once 2FA is approved anyone reaching 
 
 1. Oracle Cloud → Compute → Create instance
    - Image: Ubuntu 24.04 · Shape: VM.Standard.A1.Flex (Ampere), 2 OCPU / 12 GB
+     (if A1 is out of capacity: VM.Standard.E2.1.Micro, 1 GB RAM; cloud-init adds 4 GB swap so it runs, slowly)
    - Assign a public IPv4 address · add your SSH public key
    - Advanced options → Management → paste `deploy/cloud-init.sh` as the initialization script
 2. Instance's subnet → Security list → Ingress rules: add TCP 80 and TCP 443 from `0.0.0.0/0`
