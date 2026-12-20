@@ -1,0 +1,8 @@
+# HTTPS certificate is obtained automatically for SITE_HOST (e.g. 1-2-3-4.sslip.io)
+{$SITE_HOST} {
+	basic_auth {
+		# base64 of a bcrypt hash (no "$" characters, so it is safe in .env)
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH_B64}
+	}
+	reverse_proxy frontend:3000
+}

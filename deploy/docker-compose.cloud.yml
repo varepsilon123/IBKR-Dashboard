@@ -1,0 +1,39 @@
+# Cloud/VM override: production build behind Caddy (HTTPS + basic auth). Only 80/443 are published.
+# Usage: docker compose -f docker-compose.yml -f deploy/docker-compose.cloud.yml up -d --build
+# Needs in .env: SITE_HOST, BASIC_AUTH_USER, BASIC_AUTH_HASH_B64 (see deploy/README.md)
+services:
+  frontend:
+    build:
+      dockerfile: production.Dockerfile
+    environment:
+      - NODE_ENV=production
+    ports: !reset []
+    volumes: !reset []
+    command: ["nginx", "-g", "daemon off;"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000"]
+    restart: unless-stopped
+
+  ibeam:
+    ports: !reset [] # gateway is never exposed; only reachable through frontend's /v1/api proxy
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_HOST=${SITE_HOST:?set SITE_HOST in .env}
+      - BASIC_AUTH_USER=${BASIC_AUTH_USER:?set BASIC_AUTH_USER in .env}
+      - BASIC_AUTH_HASH_B64=${BASIC_AUTH_HASH_B64:?set BASIC_AUTH_HASH_B64 in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
